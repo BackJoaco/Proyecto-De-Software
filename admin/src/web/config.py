@@ -14,8 +14,8 @@ class Config:
     SESSION_USE_SIGNER = True                # firma la cookie de sesión
     SESSION_COOKIE_HTTPONLY = True           # más seguridad
     SESSION_REFRESH_EACH_REQUEST = True    
-    GOOGLE_CLIENT_ID = environ.get("GRUPO17_GOOGLE_CLIENT_ID", "737461561751-peehe0q1vuj07lgpf32d48j2rekhadt6.apps.googleusercontent.com")
-    GOOGLE_CLIENT_SECRET = environ.get("GRUPO17_GOOGLE_CLIENT_SECRET", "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")
+    GOOGLE_CLIENT_ID = environ.get("clave secreta", "secret")
+    GOOGLE_CLIENT_SECRET = environ.get("clave secreta", "secret")
     JWT_SECRET = environ.get("JWT_SECRET", "your_jwt_secret_here")
     VUE_FRONTEND_URL = environ.get("GRUPO17_VUE_FRONTEND_URL", "http://localhost:5173")
     SQLALCHEMY_ENGINES_OPTIONS ={
