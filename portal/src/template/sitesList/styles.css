@@ -1,0 +1,55 @@
+.sites-list {
+    padding: 20px;
+  }
+  
+  .filters {
+    margin-bottom: 20px;
+  }
+  
+  .filters h2 {
+    margin-bottom: 15px;
+    color: #2c3e50;
+  }
+  
+  .filter-controls {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .filter-controls select,
+  .filter-controls input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  
+  .sites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: #7f8c8d;
+    font-size: 16px;
+  }
+  
+  /* Mobile responsive */
+  @media (max-width: 767px) {
+    .sites-list {
+      padding: 15px;
+    }
+  
+    .filter-controls {
+      flex-direction: column;
+    }
+  
+    .sites-grid {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+  }

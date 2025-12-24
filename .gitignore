@@ -1,0 +1,36 @@
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Entornos virtuales
+env/
+venv/
+.venv/
+
+# Archivos de configuración de IDEs
+.vscode/
+.idea/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de testing y logs
+*.log
+.coverage
+.pytest_cache/
+
+# Dependencias descargadas
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Configuración local
+*.env
+
+# Sesiones de Flask
+flask_session/

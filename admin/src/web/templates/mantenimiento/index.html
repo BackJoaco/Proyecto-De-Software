@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+
+{% block title %}Feature Flags - Mantenimiento{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  
+  <!-- Encabezado -->
+  <div class="page-header mb-4">
+    <h1 class="fw-bold mb-2">Feature Flags</h1>
+
+  </div>
+
+  {% if session.get('SysAdmin') %}
+  
+  <!-- Tabla de Feature Flags -->
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle text-center">
+      <thead class="table-light">
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Estado</th>
+          <th>Usuario</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flag in feature_flags %}
+        <tr>
+          <td>{{ flag.name }}</td>
+          <td>{{ flag.description }}</td>
+          <td>
+            <span class="badge {{ 'bg-success' if flag.enabled else 'bg-secondary' }}">
+              {{ 'ACTIVADO' if flag.enabled else 'DESACTIVADO' }}
+            </span>
+          </td>
+          <td>{{ flag.last_modified_user }}</td>
+          <td>{{ flag.last_modified_date }}</td>
+          <td>
+            {% if flag.name == 'admin_maintenance_mode' %}
+              <form method="post"
+                    action="{{ url_for('mantenimiento.toggle_flag', flag_name=flag.name) }}"
+                    onsubmit="return confirm('¿Estás seguro de {{ 'desactivar' if flag.enabled else 'activar' }} el modo mantenimiento?')"
+                    style="display:inline;">
+                <button type="submit"
+                        class="btn {{ 'btn-danger' if flag.enabled else 'btn-success' }}">
+                  {{ 'Desactivar Mantenimiento' if flag.enabled else 'Activar Mantenimiento' }}
+                </button>
+              </form>
+              <button type="button" class="btn btn-secondary" onclick="toggleMessageForm()">Editar Mensaje</button>
+            {% elif flag.name == 'portal_maintenance_mode' %}
+              <form method="post"
+                    action="{{ url_for('mantenimiento.toggle_flag', flag_name=flag.name) }}"
+                    onsubmit="return confirm('¿Estás seguro de {{ 'desactivar' if flag.enabled else 'activar' }} el modo mantenimiento del portal?')"
+                    style="display:inline;">
+                <button type="submit"
+                        class="btn {{ 'btn-danger' if flag.enabled else 'btn-success' }}">
+                  {{ 'Activar Portal' if flag.enabled else 'Desactivar Portal' }}
+                </button>
+              </form>
+              <button type="button" class="btn btn-secondary" onclick="togglePortalMessageForm()">Editar Mensaje Portal</button>
+            {% else %}
+              <form method="post"
+                    action="{{ url_for('mantenimiento.toggle_flag', flag_name=flag.name) }}"
+                    onsubmit="return confirm('¿Estás seguro de cambiar el estado del flag {{ flag.name }}?')"
+                    style="display:inline;">
+                <button type="submit" class="btn btn-primary">
+                  {{ 'Desactivar' if flag.enabled else 'Activar' }}
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+
+        {% if flag.name == 'admin_maintenance_mode' %}
+        <tr id="message-form-row" style="display: none;">
+          <td colspan="6">
+            <form method="post" action="{{ url_for('mantenimiento.update_message') }}">
+              <div class="mb-3">
+                <label for="maintenance_message" class="form-label">Mensaje de Mantenimiento</label>
+                <input type="text" class="form-control" id="maintenance_message"
+                       name="maintenance_message"
+                       value="{{ flag.message or '' }}"
+                       placeholder="Ingrese el mensaje que se mostrará durante el mantenimiento">
+              </div>
+              <button type="submit" class="btn btn-success">Guardar Mensaje</button>
+              <button type="button" class="btn btn-secondary" onclick="toggleMessageForm()">Cancelar</button>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+
+        {% if flag.name == 'portal_maintenance_mode' %}
+        <tr id="portal-message-form-row" style="display: none;">
+          <td colspan="6">
+            <form method="post" action="{{ url_for('mantenimiento.update_portal_message') }}">
+              <div class="mb-3">
+                <label for="portal_maintenance_message" class="form-label">Mensaje de Mantenimiento del Portal</label>
+                <input type="text" class="form-control" id="portal_maintenance_message"
+                       name="portal_maintenance_message"
+                       value="{{ flag.message or '' }}"
+                       placeholder="Ingrese el mensaje que se mostrará en el portal durante el mantenimiento">
+              </div>
+              <button type="submit" class="btn btn-success">Guardar Mensaje Portal</button>
+              <button type="button" class="btn btn-secondary" onclick="togglePortalMessageForm()">Cancelar</button>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+    <p>No tienes permisos para acceder a esta sección.</p>
+  {% endif %}
+</div>
+
+<!-- Script para mostrar u ocultar el mensaje de mantenimiento -->
+<script>
+function toggleMessageForm() {
+  const row = document.getElementById('message-form-row');
+  row.style.display = (row.style.display === 'none' || row.style.display === '') ? 'table-row' : 'none';
+}
+
+function togglePortalMessageForm() {
+  const row = document.getElementById('portal-message-form-row');
+  row.style.display = (row.style.display === 'none' || row.style.display === '') ? 'table-row' : 'none';
+}
+</script>
+{% endblock %}

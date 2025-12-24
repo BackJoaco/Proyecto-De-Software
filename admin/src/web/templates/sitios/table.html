@@ -1,0 +1,67 @@
+<div class="table-container">
+<table class="table">
+  <thead>
+    <tr>
+      {% for col in columns %}
+        <th>
+          {% if col == "name" %}Nombre
+          {% elif col == "short_description" %}Descripción corta
+          {% elif col == "full_description" %}Descripción completa
+          {% elif col == "city" %}Ciudad
+          {% elif col == "province" %}Provincia
+          {% elif col == "latitude" %}Latitud
+          {% elif col == "longitude" %}Longitud
+          {% elif col == "category" %}Categoría
+          {% elif col == "conservation_state" %}Estado de conservación
+          {% elif col == "inauguration_year" %}Año de inauguración
+          {% elif col == "registration_date" %}Fecha de registro
+          {% elif col == "tags" %}Tags
+          {% elif col == "visible" %}Visible
+          {% elif col == "actions" %}Acciones
+          {% endif %}
+        </th>
+      {% endfor %}
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for site in sites %}
+    <tr>
+      {% for col in columns %}
+        <td>
+          {% if col == "name" %}{{ site.name }}
+          {% elif col == "short_description" %}{{ site.short_description }}
+          {% elif col == "full_description" %}{{ site.full_description }}
+          {% elif col == "city" %}{{ site.city }}
+          {% elif col == "province" %}{{ site.province }}
+          {% elif col == "latitude" %}{{ site.latitude }}
+          {% elif col == "longitude" %}{{ site.longitude }}
+          {% elif col == "category" %}{{ site.category.name }}
+          {% elif col == "conservation_state" %}{{ site.conservation_state.name }}
+          {% elif col == "inauguration_year" %}{{ site.inauguration_year }}
+          {% elif col == "registration_date" %}{{ site.registration_date }}
+          {% elif col == "tags" %}
+            {% if site.tags %}
+              {{ site.tags|map(attribute="name")|join(", ") }}
+            {% else %}—{% endif %}
+          {% elif col == "visible" %}
+            {{ "Sí" if site.visible else "No" }}
+          {% elif col == "actions" %}
+            <div class="action-buttons">
+              <form action="{{ url_for('sitios.delete_site', id=site.id) }}" method="post">
+                <button type="submit" class="btn btn-sm btn-danger"
+                  onclick="return confirm('¿Seguro que quieres eliminar este sitio histórico?');">
+                  Eliminar
+                </button>
+              </form>
+              <a href="{{ url_for('sitios.edit_site', id=site.id) }}" class="btn btn-sm btn-warning">Editar</a>
+              <a href="{{ url_for('historial.index', site_id=site.id) }}" class="btn btn-sm btn-secondary">Historial</a>
+            </div>
+          {% endif %}
+        </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>

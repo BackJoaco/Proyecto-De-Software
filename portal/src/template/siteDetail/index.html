@@ -1,0 +1,98 @@
+<div class="site-detail">
+    <div class="site-header">
+      <button @click="goBack" class="back-button">← Volver</button>
+      <h1>{{ site.name }}</h1>
+    </div>
+    <div class="site-content">
+      <div class="site-image">
+        <img :src="site.image || '/placeholder.jpg'" :alt="site.name" />
+      </div>
+      <div class="site-info">
+        <div class="info-section">
+          <h3>Ubicación</h3>
+          <p>{{ site.location }}</p>
+        </div>
+        <div class="info-section">
+          <h3>Descripción</h3>
+          <p>{{ site.description || 'Descripción no disponible.' }}</p>
+        </div>
+        <div class="info-section">
+          <h3>Categoría</h3>
+          <p>{{ site.categoryName || 'Sin categoría' }}</p>
+        </div>
+        <div class="info-section">
+          <h3>Calificación</h3>
+          <div class="rating">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">{{ site.rating || 0 }}/5</span>
+          </div>
+        </div>
+        <div class="info-section">
+          <h3>Estado de Conservación</h3>
+          <p>{{ site.conservationState || 'No especificado' }}</p>
+        </div>
+        <div class="site-actions">
+          <button @click="handleFavorite" class="action-btn favorite-btn">
+            Agregar a Favoritos
+          </button>
+          <button @click="handleReview" class="action-btn review-btn">
+            ⭐ Dejar Reseña
+          </button>
+        </div>
+        <div v-if="reviewFormVisible" class="review-form">
+          <p class="helper-text">
+            Tu reseña quedará pendiente de aprobación antes de hacerse pública.
+          </p>
+          <form @submit.prevent="submitReview">
+            <label for="review-rating">Puntuación</label>
+            <select id="review-rating" v-model.number="reviewRating">
+              <option v-for="value in [5, 4, 3, 2, 1]" :key="value" :value="value">
+                {{ value }} estrellas
+              </option>
+            </select>
+            <p v-if="reviewErrors.rating" class="field-error">{{ reviewErrors.rating }}</p>
+
+            <label for="review-comment">Reseña</label>
+            <textarea
+              id="review-comment"
+              v-model="reviewComment"
+              rows="5"
+              maxlength="1000"
+              placeholder="Comparte tu experiencia (mínimo 20 caracteres)."
+            ></textarea>
+            <p v-if="reviewErrors.comment" class="field-error">{{ reviewErrors.comment }}</p>
+
+            <div class="form-actions">
+              <button type="submit" class="action-btn review-btn" :disabled="reviewSubmitting">
+                {{ reviewSubmitting ? 'Enviando...' : 'Enviar reseña' }}
+              </button>
+              <button type="button" class="action-btn secondary-btn" @click="cancelReview" :disabled="reviewSubmitting">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+        <p v-if="reviewMessage.text" :class="['review-feedback', reviewMessage.type]">
+          {{ reviewMessage.text }}
+        </p>
+        
+      <div class="reviews-section">
+        <h2>Reseñas</h2>
+        <div v-if="reviewsError" class="reviews-message">{{ reviewsError }}</div>
+        <ul v-else class="reviews-list">
+          <li v-for="rev in reviews" :key="rev.id" class="review-item">
+            <div class="review-header">
+              <span class="rating">★ {{ rev.rating }}/5</span>
+              <span class="date">{{ rev.inserted_at }}</span>
+            </div>
+            <p class="comment">{{ rev.comment }}</p>
+          </li>
+        </ul>
+        <div v-if="reviewsLoading" class="reviews-loading">Cargando reseñas...</div>
+        <button v-if="hayMasResenas && !reviewsLoading" @click="cargarResenas" class="load-more">Cargar más</button>
+      </div>
+
+      </div>
+    </div>
+  </div>
+

@@ -1,0 +1,136 @@
+﻿{% extends "layout.html" %}
+
+
+{% block global_flashes %}{% endblock %}
+{% block content %}
+  <main>
+    {# Mensajes flash #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <section aria-live="polite" class="mb-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else ('danger' if category == 'error' else 'info') }}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% endwith %}
+
+    {# Datos del usuario #}
+    <section aria-labelledby="user-info" class="user-details">
+      <h2 id="user-info">Información del Usuario</h2>
+      <dl>
+        <dt>ID:</dt><dd>{{ user.id }}</dd>
+        <dt>Alias:</dt><dd>{{ user.alias }}</dd>
+        <dt>Email:</dt><dd>{{ user.email }}</dd>
+        <dt>Rol:</dt><dd>{{ user.role.name if user.role else '—' }}</dd>
+        <dt>Activo:</dt><dd>{{ 'Sí' if user.enabled else 'No' }}</dd>
+        <dt>Creado:</dt><dd>{{ user.inserted_at.strftime('%Y-%m-%d %H:%M') if user.inserted_at else '—' }}</dd>
+      </dl>
+    </section>
+
+    {# Botones de acción: Volver, Editar, Bloquear/Desbloquear, Eliminar #}
+    <nav class="actions" aria-label="Acciones de usuario">
+      <a class="btn btn-secondary" href="{{ url_for('usuarios.index') }}">Volver</a>
+      <button class="btn btn-warning" type="button" id="toggle-edit"
+      {% if user.system_admin or user.role.name|lower == 'admin' %}disabled{% endif %}>Editar</button>
+
+      <form method="post" action="{{ url_for('usuarios.toggle_enable', id=user.id) }}" style="display:inline">
+        <button type="submit" class="btn btn-{{ 'success'}}"
+          {% if user.role and user.role.name|lower == 'admin' %}disabled{% endif %}>
+          {{ 'Bloquear' if user.enabled else 'Desbloquear' }}
+        </button>
+      </form>
+
+      <form id="delete-form" method="post" action="{{ url_for('usuarios.delete_user', id=user.id) }}" style="display:inline">
+        <button type="submit" class="btn btn-danger"
+        {% if user.role and user.role.name|lower == 'admin' %}disabled{% endif %}>Eliminar</button>
+      </form>
+    </nav>
+
+    {# Formulario de edición oculto #}
+    <section id="edit-form-container" class="mt-4" hidden>
+      <h2>Editar Usuario</h2>
+      <form method="post" action="{{ url_for('usuarios.update_user', id=user.id) }}">
+        <fieldset>
+          <legend>Datos de usuario</legend>
+
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" type="email" name="email" id="email" 
+                   value="{{ edit_email }}" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="alias">Alias</label>
+            <input class="form-control" type="text" name="alias" id="alias" 
+                   value="{{ edit_alias }}" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="role_id">Rol</label>
+            <select class="form-select" name="role_id" id="role_id" required>
+              <option value="">-- Seleccione --</option>
+              {% for r in roles %}
+                <option value="{{ r.id }}" {{ 'selected' if selected_role|string == r.id|string else '' }}>
+                  {{ r.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <button type="button" class="btn btn-outline-secondary" id="cancel-edit">Cancelar</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    {# formulario de confrimacion al eliminar (por si se arrepiente) #}
+    (function () {
+      const deleteForm = document.getElementById('delete-form');
+      const toggleBtn = document.getElementById('toggle-edit');
+      const cancelBtn = document.getElementById('cancel-edit');
+      const editContainer = document.getElementById('edit-form-container');
+      const blockBtn = document.querySelector('form[action*="toggle_enable"] button');
+      const deleteBtn = document.querySelector('#delete-form button');
+      const shouldOpen = {{ 'true' if has_form_data else 'false' }};
+
+      if (deleteForm) {
+        deleteForm.addEventListener('submit', function (e) {
+          if (!confirm('¿Estás seguro que deseas eliminar este usuario? Esta acción no se puede deshacer.')) {
+            e.preventDefault();
+          }
+        });
+      }
+
+      function openForm() {
+        editContainer.hidden = false;
+        toggleBtn.disabled = true;
+        blockBtn?.setAttribute('disabled', 'disabled');
+        deleteBtn?.setAttribute('disabled', 'disabled');
+      }
+
+      const isAdminUser = {{ 'true' if user.role and user.role.name|lower == 'admin' else 'false' }};
+      const isSystem_admin = {{ 'true' if user.system_admin else 'false' }};
+
+      function closeForm() {
+        editContainer.hidden = true;
+        toggleBtn.disabled = false;
+        if (!isAdminUser) {
+          blockBtn?.removeAttribute('disabled');
+          deleteBtn?.removeAttribute('disabled');
+        }
+      }
+
+      toggleBtn?.addEventListener('click', openForm);
+      cancelBtn?.addEventListener('click', closeForm);
+
+      if (shouldOpen) openForm();
+    })();
+  </script>
+{% endblock %}

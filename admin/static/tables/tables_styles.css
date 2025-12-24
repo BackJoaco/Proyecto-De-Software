@@ -1,0 +1,70 @@
+/* -------------------- Estilos Generales de Tablas ---------------------------*/
+.table-container {
+  overflow-x: auto; /* soporte móvil */
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.05);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 12px;
+  min-width: 600px; /* fuerza ancho mínimo para scroll */
+}
+
+.table th,
+.table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fff; /* fondo base claro */
+}
+
+.table th {
+  background: #2c3e50;
+  color: white;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.table tr:hover td {
+  background: #f9f9f9; /* gris más notorio que #f9f9f9 */
+}
+
+/* Paginación */
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination a,
+.pagination span {
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.pagination a {
+  border: 1px solid #2c3e50;
+  color: #2c3e50;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.pagination a:hover,
+.pagination a:focus {
+  background: #2c3e50;
+  color: #fff;
+}
+
+.pagination span {
+  color: #2c3e50;
+  font-weight: 500;
+}
+/* -------------------- Fin Estilos Generales de Tablas -----------------------*/

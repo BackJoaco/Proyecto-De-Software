@@ -1,0 +1,60 @@
+<div class="content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title">Descubre la Historia de Nuestra Región</h1>
+        <p class="hero-subtitle">Explora sitios históricos únicos y conecta con nuestro patrimonio cultural</p>
+        <div class="search-bar">
+          <input type="text" v-model="searchQuery" placeholder="Buscar sitios históricos..." @keyup.enter="searchSites" />
+          <button @click="searchSites" class="search-button">Buscar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Sections -->
+    <section class="featured-section">
+      <h2>Mejor Calificados</h2>
+      <div class="sites-grid">
+        <SiteCard
+          v-for="site in bestRatedSites"
+          :key="site.id"
+          :imagen-url="site.image"
+          :nombre="site.name"
+          :ciudad="site.location"
+          :provincia="site.location"
+          :mostrar-calificacion="true"
+        />
+      </div>
+      <router-link to="/sites" class="view-more">Ver más →</router-link>
+    </section>
+
+    <section class="featured-section">
+      <h2>Favoritos de la Comunidad</h2>
+      <div class="sites-grid">
+        <SiteCard
+          v-for="site in favoriteSites"
+          :key="site.id"
+          :imagen-url="site.image"
+          :nombre="site.name"
+          :ciudad="site.location"
+          :provincia="site.location"
+        />
+      </div>
+      <router-link to="/sites" class="view-more">Ver más →</router-link>
+    </section>
+
+    <section class="featured-section">
+      <h2>Agregados Recientemente</h2>
+      <div class="sites-grid">
+        <SiteCard
+          v-for="site in recentSites"
+          :key="site.id"
+          :imagen-url="site.image"
+          :nombre="site.name"
+          :ciudad="site.location"
+          :provincia="site.location"
+        />
+      </div>
+      <router-link to="/sites" class="view-more">Ver más →</router-link>
+    </section>
+  </div>

@@ -1,0 +1,78 @@
+/* -------------------- Estilos Generales de Formularios ----------------------*/
+.form-container {
+  background: #fff;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.05);
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.form-container h1 {
+  font-size: 22px;
+  margin-bottom: 20px;
+  color: #2c3e50;
+  text-align: center;
+}
+
+.form-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group label {
+  font-size: 14px;
+  color: #34495e;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+/* Radios y checkboxes no deben ocupar 100% de ancho */
+.form-group input[type="radio"],
+.form-group input[type="checkbox"] {
+  width: auto;
+  margin: 0 6px 0 0;
+  vertical-align: middle;
+}
+
+/* Agrupar opciones de radio en línea */
+.form-group .radio-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.form-group .radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #2c3e50;
+  outline: 2px solid #2c3e50; /* accesibilidad */
+  outline-offset: 1px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+/* -------------------- Fin Estilos Generales de Formularios ------------------*/

@@ -1,0 +1,45 @@
+
+ <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+ 
+{% block content %}
+<body class="login-page">
+  <div class="login-box">
+    <h1>Registrarse</h2>
+    
+    <form class="login-form" method="POST" action="{{ url_for('login.registrarse') }}">
+      <div class="form-group">
+        <input type="text" id="nombre" name="nombre" placeholder="Nombre" required>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="apellido" name="apellido" placeholder="Apellido" required>
+      </div>
+
+      <div class="form-group">
+        <input type="email" id="email" name="email" placeholder="Email" required>
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="password" name="password" placeholder="Contraseña" required>
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirmar contraseña" required>
+      </div>
+      <button type="submit" class="btn-login">Registrarse</button>
+    </form>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <div class="form-options">
+      <p>¿Ya tienes una cuenta? <a href="{{ url_for('login.login') }}">Inicia sesión aquí</a></p>
+    </div>
+  </div>
+</body>
+{% endblock %}

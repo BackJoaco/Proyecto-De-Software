@@ -1,0 +1,143 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}Moderación de reseñas{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='tags/tags_styles.css') }}">
+{% endblock %}
+{% block global_flashes %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-top: 1rem;">
+        {% for category, message in messages %}
+          {% if category == 'success' %}
+            <div class="alert alert-success">{{ message }}</div>
+          {% elif category == 'warning' %}
+            <div class="alert alert-warning">{{ message }}</div>
+          {% elif category == 'error' or category == 'danger' %}
+            <div class="alert alert-danger">{{ message }}</div>
+          {% else %}
+            <div class="alert alert-info">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endblock %}
+{% block content %}
+<main class="tags-container">
+  <header>
+    <h2>Moderación de reseñas</h2>
+  </header>
+
+  <section aria-label="Filtros de búsqueda y ordenamiento">
+    <form method="get" action="{{ url_for('reseñas.index') }}" class="tag-filters">
+      <select name="estado">
+        <option value="" {{ '' == estado and 'selected' or '' }}>Todos los estados</option>
+        <option value="pending" {{ estado=='pending' and 'selected' or '' }}>Pendiente</option>
+        <option value="approved" {{ estado=='approved' and 'selected' or '' }}>Aprobada</option>
+        <option value="rejected" {{ estado=='rejected' and 'selected' or '' }}>Rechazada</option>
+      </select>
+
+      <select name="sitio">
+        <option value="" {{ '' == sitio_id and 'selected' or '' }}>Todos los sitios</option>
+        {% for s in sites %}
+          <option value="{{ s.id }}" {{ (sitio_id|int)==s.id and 'selected' or '' }}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+
+      <input type="number" name="cal_min" min="1" max="5" placeholder="Calif. mín" value="{{ cal_min }}">
+      <input type="number" name="cal_max" min="1" max="5" placeholder="Calif. máx" value="{{ cal_max }}">
+      <input type="text" name="usuario" placeholder="Usuario (email/alias)" value="{{ usuario }}">
+      <input type="date" name="fecha_desde" value="{{ fecha_desde }}">
+      <input type="date" name="fecha_hasta" value="{{ fecha_hasta }}">
+
+      <select name="order_by">
+        <option value="created_at" {{ order_by=='created_at' and 'selected' or '' }}>Fecha</option>
+        <option value="rating" {{ order_by=='rating' and 'selected' or '' }}>Calificación</option>
+      </select>
+      <select name="direction">
+        <option value="asc" {{ direction=='asc' and 'selected' or '' }}>Ascendente</option>
+        <option value="desc" {{ direction=='desc' and 'selected' or '' }}>Descendente</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary btn-sm">Aplicar</button>
+      <a class="btn btn-sm btn-secondary" href="{{ url_for('reseñas.index') }}">Limpiar</a>
+    </form>
+  </section>
+
+  <section aria-label="Listado de reseñas">
+    <div class="tags-table-container">
+      <table class="tags-table">
+        <caption class="sr-only">Listado de reseñas con acciones disponibles</caption>
+        <thead>
+          <tr>
+            <th scope="col">Sitio</th>
+            <th scope="col">Usuario</th>
+            <th scope="col">Calificación</th>
+            <th scope="col">Contenido</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reviews %}
+          <tr>
+            <td>{{ r.site.name }}</td>
+            <td title="{{ r.public_user.email }}">{{ r.public_user.name }}</td>
+            <td>{{ r.rating }}</td>
+            <td style="max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.content }}</td>
+            <td>
+              {% if r.status=='pending' %}
+                <span class="badge bg-warning text-dark">Pendiente</span>
+              {% elif r.status=='approved' %}
+                <span class="badge bg-success">Aprobada</span>
+              {% elif r.status=='rejected' %}
+                <span class="badge bg-danger">Rechazada</span>
+              {% endif %}
+            </td>
+            <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+              <div class="action-buttons">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('reseñas.detail', review_id=r.id) }}">Ver</a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center">No se encontraron reseñas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav aria-label="Paginación de reseñas">
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="{{ url_for('reseñas.index', estado=estado, sitio=sitio_id, cal_min=cal_min, cal_max=cal_max, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta, usuario=usuario, order_by=order_by, direction=direction, page=page-1) }}">Anterior</a>
+      {% endif %}
+
+      <span>Página {{ page }} de {{ total_pages }}</span>
+
+      {% if page < total_pages %}
+        <a href="{{ url_for('reseñas.index', estado=estado, sitio=sitio_id, cal_min=cal_min, cal_max=cal_max, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta, usuario=usuario, order_by=order_by, direction=direction, page=page+1) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <script>
+    function submitReason(form) {
+      const reason = prompt('Ingrese motivo de rechazo (máx. 200 caracteres):');
+      if (reason === null) return false;
+      if (!reason.trim()) { alert('El motivo es obligatorio.'); return false; }
+      if (reason.length > 200) { alert('Máximo 200 caracteres.'); return false; }
+      form.querySelector('input[name="reason"]').value = reason.trim();
+      return true;
+    }
+  </script>
+</main>
+{% endblock %}
+
+

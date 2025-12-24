@@ -1,0 +1,564 @@
+{% extends "layout.html" %}
+
+{% block head %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='forms/forms_styles.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<style>
+  #map {
+    height: 350px;
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    margin-top: 1em;
+  }
+
+
+  /* Contenedor general */
+  .form-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px 15px;
+  }
+
+
+  /* Títulos */
+  .form-container h1 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  /* Subtítulos */
+  .form-container h2 {
+    font-size: 1.3rem;
+    margin-top: 2rem;
+    margin-bottom: 0.7rem;
+    font-weight: 600;
+  }
+
+  /* Groups */
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  /* Etiquetas */
+  .form-group label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  /* Inputs */
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #fbfbfb;
+  }
+
+  /* Inputs interactivos */
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: #2c7be5;
+    box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.2);
+    outline: none;
+  }
+
+  /* Textarea */
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  /* Botones */
+  .btn-primary {
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .btn-secondary {
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+
+  /* ================================
+   PREVIEW DE IMÁGENES
+================================ */
+
+  #preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 600px) {
+    #preview-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    #preview-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .image-card {
+    border-radius: 6px;
+    background: #fff;
+    padding: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    text-align: center;
+  }
+
+  .image-preview {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+  }
+
+  /* ================================
+   SECCIÓN IMÁGENES EXISTENTES
+================================ */
+
+  .d-flex.flex-wrap.gap-3 .image-card.card {
+    width: 180px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #fff;
+    border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Texto pequeño */
+  small,
+  .text-muted {
+    font-size: 0.8rem !important;
+  }
+
+
+  /* ================================
+   Desktop (mejoras)
+================================ */
+
+  @media (min-width: 768px) {
+    .form-container h1 {
+      font-size: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font-size: 1rem;
+      padding: 12px 14px;
+    }
+
+    .form-actions {
+      justify-content: flex-end;
+    }
+
+    #preview-grid {
+      gap: 15px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .form-container {
+      padding: 30px;
+    }
+
+    .form-container h1 {
+      font-size: 2.2rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block title %}{{ 'Editar' if site else 'Agregar' }} Sitio Histórico{% endblock %}
+
+{% block content %}
+<main class="form-container">
+  <h1>{{ '✏️ Editar' if site else '➕ Agregar' }} Sitio Histórico</h1>
+
+  <form method="POST"
+    action="{{ url_for('sitios.update_site', id=site.id) if site else url_for('sitios.create_site') }}"
+    enctype="multipart/form-data">
+
+    <div class="form-group">
+      <label>Nombre: <span class="text-danger">*</span></label>
+      <input type="text" name="name" value="{{ form_data.get('name') if form_data else site.name if site else '' }}"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label>Descripción corta: <span class="text-danger">*</span></label>
+      <input type="text" name="short_description"
+        value="{{ form_data.get('short_description') if form_data else site.short_description if site else '' }}"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label>Descripción completa: <span class="text-danger">*</span></label>
+      <textarea name="full_description"
+        required>{{ form_data.get('full_description') if form_data else site.full_description if site else '' }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Provincia: <span class="text-danger">*</span></label>
+      <select name="province" id="province-select" required>
+        <option value="">--Seleccione una provincia--</option>
+        {% for prov in provinces %}
+        {% set current_province = form_data.get('province') if form_data else site.province if site else '' %}
+        <option value="{{ prov }}" {% if prov==current_province %}selected{% endif %}>{{ prov }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Ciudad: <span class="text-danger">*</span></label>
+      <select name="city" id="city-select" required>
+        <option value="">--Seleccione una ciudad--</option>
+      </select>
+    </div>
+
+    <div class="form-group d-flex gap-3 align-items-end">
+      <div class="flex-fill">
+        <label>Latitud:</label>
+        <input type="text" name="latitude" id="latitude"
+          value="{{ form_data.get('latitude') if form_data else site.latitude if site else '' }}" readonly
+          style="background-color:#f8f8f8;border:1px dashed #ccc;">
+      </div>
+      <div class="flex-fill">
+        <label>Longitud:</label>
+        <input type="text" name="longitude" id="longitude"
+          value="{{ form_data.get('longitude') if form_data else site.longitude if site else '' }}" readonly
+          style="background-color:#f8f8f8;border:1px dashed #ccc;">
+      </div>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="form-group">
+      <label>Categoría: <span class="text-danger">*</span></label>
+      <select name="category_id" required>
+        {% for category in categories %}
+        {% set current_category_id = form_data.get('category_id')|int if form_data and form_data.get('category_id') else
+        site.category_id if site else 0 %}
+        <option value="{{ category.id }}" {% if category.id==current_category_id %}selected{% endif %}>{{ category.name
+          }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Estado de conservación: <span class="text-danger">*</span></label>
+      <select name="conservation_state_id" required>
+        {% for state in conservation_states %}
+        {% set current_state_id = form_data.get('conservation_state_id')|int if form_data and
+        form_data.get('conservation_state_id') else site.conservation_state_id if site else 0 %}
+        <option value="{{ state.id }}" {% if state.id==current_state_id %}selected{% endif %}>{{ state.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Año de inauguración: <span class="text-danger">*</span></label>
+      <input type="number" name="inauguration_year"
+        value="{{ form_data.get('inauguration_year') if form_data else site.inauguration_year if site else '' }}"
+        min="1000" max="{{ now().year }}" required>
+    </div>
+
+    <div class="form-group">
+      <label>Visible:</label>
+      {% set is_checked = 'visible' in form_data or (site and site.visible and not form_data) %}
+      <input type="checkbox" name="visible" value="true" {% if is_checked %}checked{% endif %}>
+    </div>
+
+    <div class="mb-3">
+      <label>Tags:</label>
+      {% set checked_tag_ids = [] %}
+      {% if form_data %}
+      {% set checked_tag_ids = form_data.getlist('tag_ids')|map('int')|list %}
+      {% elif site %}
+      {% set checked_tag_ids = site.tags | map(attribute='id') | list %}
+      {% endif %}
+      <div class="border rounded p-2 overflow-auto" style="max-height: 9rem;">
+        {% for tag in tags %}
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" name="tag_ids" value="{{ tag.id }}" id="tag_{{ tag.id }}" {%
+            if tag.id in checked_tag_ids %}checked{% endif %}>
+          <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.name }}</label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ==========================
+    BLOQUE DE IMÁGENES (MISMO SUBMIT)
+    ========================== #}
+    <hr>
+    <h2>🖼️ Imágenes del sitio</h2>
+
+    <div class="mb-3">
+      <label for="images-input" class="form-label">
+        Seleccionar imágenes (JPG/PNG/WEBP, máx. 5MB c/u, total 10 por sitio)
+      </label>
+      <input type="file" id="images-input" name="images[]" class="form-control" accept=".jpg,.jpeg,.png,.webp" multiple
+        {% if site and site.images and (site.images|length)>= 10 %}disabled{% endif %}>
+    </div>
+
+    <div id="preview-help" class="text-muted mb-2"></div>
+    <div id="preview-grid" class="d-flex flex-wrap gap-3"></div>
+    <div id="titles-container" class="mt-3"></div>
+
+    <div class="form-actions d-flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">{{ 'Actualizar' if site else 'Crear' }}</button>
+      <a href="{{ url_for('sitios.index') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+
+  {# ==========================
+  LISTADO DE IMÁGENES EXISTENTES (solo en EDITAR)
+  ========================== #}
+  {% if site and site.images %}
+  <div class="mt-4 d-flex flex-wrap gap-3">
+    {% for img in site.images|sort(attribute='sort_order') %}
+    <div class="image-card card p-2">
+      <img src="https://minio.proyecto2025.linti.unlp.edu.ar/grupo17/{{ img.object_key }}" alt="{{ img.title_alt }}"
+        class="image-preview">
+      <span style="color:red; font-size:10px; word-break: break-all;">URL: {{ img.public_url or "NONE/VACÍA" }}</span>
+      <small>{{ img.title_alt }}</small><br>
+      {% if img.is_cover %}
+      <span class="badge bg-success">Portada</span>
+      {% else %}
+      <form method="POST" action="{{ url_for('sitios.marcar_portada', site_id=site.id) }}">
+        <input type="hidden" name="image_id" value="{{ img.id }}">
+        <button class="btn btn-sm btn-outline-success mt-1">Marcar portada</button>
+      </form>
+      {% endif %}
+      {% if site.images|length > 1 %}
+      <form method="POST" action="{{ url_for('sitios.eliminar_imagen', site_id=site.id) }}">
+        <input type="hidden" name="image_id" value="{{ img.id }}">
+        <button class="btn btn-sm btn-outline-danger mt-1">Eliminar</button>
+      </form>
+      {% else %}
+      <button class="btn btn-sm btn-outline-danger mt-1" disabled>Eliminar</button>
+      <input type="text" value="Debe haber al menos una imagen" readonly
+        style="border:none; background:none; color:red; font-size:10px; margin-top:5px;">
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</main>
+
+<script>
+  // MAPA LEAFLET
+  var map = L.map('map');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+
+  var marker;
+  const initialLat = document.getElementById('latitude').value;
+  const initialLng = document.getElementById('longitude').value;
+
+  if (initialLat && initialLng) {
+    const latLng = [parseFloat(initialLat), parseFloat(initialLng)];
+    map.setView(latLng, 12);
+    marker = L.marker(latLng).addTo(map);
+  } else {
+    map.setView([-34.9333, -57.95], 12); // La Plata
+  }
+
+  map.on('click', function (e) {
+    document.getElementById('latitude').value = e.latlng.lat;
+    document.getElementById('longitude').value = e.latlng.lng;
+    if (marker) marker.setLatLng(e.latlng);
+    else marker = L.marker(e.latlng).addTo(map);
+  });
+
+  // PROVINCIA / CIUDAD
+  const provinceSelect = document.getElementById('province-select');
+  const citySelect = document.getElementById('city-select');
+  const citiesByProvince = {{ cities_by_province | tojson }};
+  const initialProvince = "{{ form_data.get('province') if form_data else site.province if site else '' }}";
+  const initialCity = "{{ form_data.get('city') if form_data else site.city if site else '' }}";
+
+  function updateCities(preselectCityValue = null) {
+    const prov = provinceSelect.value.trim();
+    citySelect.innerHTML = '<option value="">--Seleccione una ciudad--</option>';
+    if (!prov || !citiesByProvince[prov]) return;
+    const cityToSelect = preselectCityValue || initialCity;
+    citiesByProvince[prov].forEach(city => {
+      const option = document.createElement('option');
+      option.value = city;
+      option.textContent = city;
+      if (city.trim() === cityToSelect.trim()) option.selected = true;
+      citySelect.appendChild(option);
+    });
+  }
+
+  provinceSelect.addEventListener('change', () => updateCities(""));
+  if (initialProvince) {
+    provinceSelect.value = initialProvince;
+    setTimeout(() => updateCities(initialCity), 50);
+  }
+
+  // ===== Config de imágenes =====
+  const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+  const MAX_BYTES = 5 * 1024 * 1024; // 5MB
+  const MAX_PER_SITE = 10;
+  const existingCount = {{ (site.images | length) if site else 0 }}; // ya subidas (0 si creación)
+
+  // ===== DOM =====
+  const input = document.getElementById('images-input');
+  const grid = document.getElementById('preview-grid');
+  const help = document.getElementById('preview-help');
+  const titles = document.getElementById('titles-container');
+
+  // Si ya alcanzó el límite, bloquear input
+  if (existingCount >= MAX_PER_SITE) {
+    help.innerHTML = `<span class="text-danger">Alcanzaste el límite total de imágenes: ${MAX_PER_SITE}. No podés subir más.</span>`;
+    if (input) input.disabled = true;
+  }
+
+  // DataTransfer para poder borrar archivos individuales del input
+  let dt = new DataTransfer();
+
+  function clearUI() {
+    grid.innerHTML = "";
+    titles.innerHTML = "";
+  }
+
+  function niceSize(b) { return (b / 1048576).toFixed(2) + " MB"; }
+  function baseName(n) { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(0, i) : n; }
+
+  function addTitleFields(idx, file) {
+    const wrap = document.createElement('div');
+    wrap.className = 'mb-3';
+    wrap.dataset.idx = idx;
+    wrap.innerHTML = `
+      <label class="form-label">Título/alt para ${file.name} <span class="text-danger">*</span></label>
+      <input type="text" name="titles[]" required class="form-control" value="${baseName(file.name)}">
+      <label class="form-label mt-1">Descripción corta (opcional)</label>
+      <input type="text" name="descs[]" class="form-control">
+    `;
+    titles.appendChild(wrap);
+  }
+
+  function renderPreviews() {
+    clearUI();
+    const files = Array.from(dt.files);
+    const allowedCount = Math.max(0, MAX_PER_SITE - existingCount);
+
+    if (existingCount >= MAX_PER_SITE) {
+      help.innerHTML = `<span class="text-danger">Alcanzaste el límite total de imágenes: ${MAX_PER_SITE}. No podés subir más.</span>`;
+      if (input) input.files = dt.files;
+      return;
+    }
+
+    if (!files.length) {
+      // NO borrar help acá, así los errores no desaparecen
+      if (input) input.files = dt.files;
+      return;
+    }
+
+    if (files.length > allowedCount) {
+      help.innerHTML = `<span class="text-danger">Solo podés subir ${allowedCount} más (límite total: ${MAX_PER_SITE}).</span>`;
+      while (dt.files.length > allowedCount) dt.items.remove(dt.items.length - 1);
+    }
+
+    const finalFiles = Array.from(dt.files);
+
+    finalFiles.forEach((file, idx) => {
+      const url = URL.createObjectURL(file);
+      const card = document.createElement('div');
+      card.className = 'card p-2 image-card';
+      card.dataset.idx = idx;
+      card.innerHTML = `
+        <img src="${url}" alt="${file.name}" class="image-preview mb-2">
+        <div class="text-center">
+          <small class="text-muted d-block">${file.name} · ${niceSize(file.size)}</small>
+          <button type="button" class="btn btn-sm btn-outline-danger mt-2 del-btn">Eliminar</button>
+        </div>
+      `;
+      grid.appendChild(card);
+
+      addTitleFields(idx, file);
+
+      card.querySelector('img').addEventListener('load', () => URL.revokeObjectURL(url));
+    });
+
+    grid.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(e.target.closest('.image-card').dataset.idx);
+        const keep = Array.from(dt.files).filter((_, i) => i !== idx);
+        dt = new DataTransfer();
+        keep.forEach(f => dt.items.add(f));
+        renderPreviews();
+      });
+    });
+
+    if (input) input.files = dt.files;
+  }
+
+if (input) {
+  input.addEventListener('change', () => {
+    const incoming = Array.from(input.files || []);
+    let okNew = [];
+
+    let errores = [];
+
+    for (const f of incoming) {
+      if (!ALLOWED.includes(f.type)) {
+        errores.push(`Formato no permitido (${f.name}). Solo JPG/PNG/WEBP.`);
+        continue;
+      }
+      if (f.size > MAX_BYTES) {
+        errores.push(`El archivo ${f.name} pesa ${niceSize(f.size)} (máx 5 MB).`);
+        continue;
+      }
+      okNew.push(f);
+    }
+
+    if (errores.length > 0) {
+      help.innerHTML = `<div class="alert alert-danger mt-2">${errores.join("<br>")}</div>`;
+    } else {
+      help.innerHTML = ""; // solo limpiar si no hubo errores
+    }
+
+    okNew.forEach(f => dt.items.add(f));
+    renderPreviews();
+  });
+}
+  document.querySelector("form").addEventListener("submit", function (e) {
+    const newCount = dt.files.length;
+    const total = existingCount + newCount;
+
+    if (total < 1) {
+      e.preventDefault();
+      alert("El sitio debe tener al menos una imagen.");
+    }
+  });
+</script>
+
+
+{% endblock %}

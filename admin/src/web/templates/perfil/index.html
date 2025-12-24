@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+  <h1>👤 Mi Perfil</h1>
+  <div class="profile-container">
+    <div class="profile-info card p-4 shadow-sm">
+      <h2>Información del Usuario</h2>
+      <p><strong>Nombre:</strong> {{ session.get('name') }}</p>
+      <p><strong>Email:</strong> {{ session.get('email') }}</p>
+      <p><strong>Rol:</strong>
+        {% if session.get('role_id')== 3 %}
+          Administrador
+        {% elif session.get('role_id')== 2 %}
+          Editor
+        {% else %}
+          Usuario Publico
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <style>
+    .profile-container {
+      max-width: 600px;
+      margin: 20px auto;
+    }
+    .profile-info {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+    }
+    .profile-info h2 {
+      margin-bottom: 20px;
+      color: #343a40;
+    }
+    .profile-info p {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: #495057;
+    }
+  </style>
+{% endblock %}

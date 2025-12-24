@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Inicio | Mi Aplicación{% endblock %}
+
+{% block content %}
+  <h1 class="titulo-home">Bienvenido al Panel</h1>
+
+  {% if session.get('name') %}
+    <div class="welcome-message">
+      <p>Hola, <strong>{{ session['name'] }}</strong>! Has iniciado sesión exitosamente.</p>
+      <p>Selecciona un módulo en el menú de la izquierda para comenzar.</p>
+    </div>
+  {% else %}
+    <p>Selecciona un módulo en el menú de la izquierda.</p>
+  {% endif %}
+{% endblock %}

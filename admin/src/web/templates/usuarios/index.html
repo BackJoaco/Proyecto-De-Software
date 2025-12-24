@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='tags/tags_styles.css') }}">
+{% endblock %}
+
+{% block global_flashes %}{% endblock %}
+{% block content %}
+<main class="tags-container"> 
+  <header>
+    <h2>Gestión de Usuarios</h2>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="mb-3" role="status" aria-live="polite">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else ('danger' if category in ['error', 'danger'] else 'info') }}" role="alert">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- Filtros de búsqueda y ordenamiento -->
+  <section aria-label="Filtros de búsqueda y ordenamiento">
+    <form method="get" action="{{ url_for('usuarios.index') }}" class="tag-filters">
+      <label for="email" class="sr-only">Email</label>
+      <input type="text" name="email" id="email" placeholder="Buscar por email..." value="{{ email or '' }}">
+
+      <label for="active" class="sr-only">Activo</label>
+      <select name="active" id="active">
+        <option value="">Todos</option>
+        <option value="si" {% if active == 'si' %}selected{% endif %}>Activos</option>
+        <option value="no" {% if active == 'no' %}selected{% endif %}>Inactivos</option>
+      </select>
+
+      <label for="role" class="sr-only">Rol</label>
+      <select name="role" id="role">
+        <option value="">Todos los roles</option>
+        {% for role in roles %}
+          <option value="{{ role.id }}" {% if selected_role == role.id|string %}selected{% endif %}>{{ role.name }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="direction" class="sr-only">Orden</label>
+      <select name="direction" id="direction">
+        <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Más antiguos</option>
+        <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Más recientes</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary btn-sm ">Aplicar</button>
+      <a class="btn btn-sm btn-secondary" href="{{ url_for('usuarios.index') }}">Limpiar</a>
+      <a href="{{ url_for('usuarios.create_form') }}" class="btn btn-primary btn-sm">+ Crear Usuario</a>
+    </form>
+  </section>
+
+  <section aria-label="Listado de usuarios">
+    <table class="tags-table">
+      <caption>Listado de usuarios registrados</caption>
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Alias</th>
+          <th scope="col">Email</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Activo</th>
+          <th scope="col">Creado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if users %}
+          {% for u in users %}
+            <tr>
+              <td>{{ u.id }}</td>
+              <td>{{ u.alias }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.role.name if u.role else 'Sin rol asignado' }}</td>
+              <td>{{ 'Sí' if u.enabled else 'No' }}</td>
+              <td>{{ u.inserted_at.strftime('%Y-%m-%d') if u.inserted_at else 'Sin registro' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <a class="btn btn-sm btn-warning" href="{{ url_for('usuarios.manage', id=u.id) }}">Gestionar</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center">No se encontraron usuarios con los criterios seleccionados.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <nav aria-label="Paginación de usuarios">
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="{{ url_for('usuarios.index', page=page-1, email=email, active=active, role=selected_role, direction=direction) }}">Anterior</a>
+      {% endif %}
+
+      <span>Página {{ page }} de {{ total_pages }}</span>
+
+      {% if page < total_pages %}
+        <a href="{{ url_for('usuarios.index', page=page+1, email=email, active=active, role=selected_role, direction=direction) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  </nav>
+</main>
+{% endblock %}

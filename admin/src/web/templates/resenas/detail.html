@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle de Reseña{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='tags/tags_styles.css') }}">
+{% endblock %}
+{% block global_flashes %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-top: 1rem;">
+        {% for category, message in messages %}
+          {% if category == 'success' %}
+            <div class="alert alert-success">{{ message }}</div>
+          {% elif category == 'warning' %}
+            <div class="alert alert-warning">{{ message }}</div>
+          {% elif category == 'error' or category == 'danger' %}
+            <div class="alert alert-danger">{{ message }}</div>
+          {% else %}
+            <div class="alert alert-info">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endblock %}
+{% block content %}
+<main class="tags-container">
+  <header>
+    <h2>Detalle de Reseña</h2>
+  </header>
+
+  <section>
+    <div class="card" style="padding: 1rem;">
+      <p><strong>Sitio:</strong> {{ review.site.name }}</p>
+      <p><strong>Usuario:</strong> {{ review.public_user.name }} ({{ review.public_user.email }})</p>
+      <p><strong>Calificación:</strong> {{ review.rating }}</p>
+      <p><strong>Contenido:</strong><br>{{ review.content }}</p>
+      <p><strong>Estado:</strong>
+        {% if review.status=='pending' %}
+          <span class="badge bg-warning text-dark">Pendiente</span>
+        {% elif review.status=='approved' %}
+          <span class="badge bg-success">Aprobada</span>
+        {% else %}
+          <span class="badge bg-danger">Rechazada</span>
+          {% if review.rejection_reason %}
+            <br><small><strong>Motivo:</strong> {{ review.rejection_reason }}</small>
+          {% endif %}
+        {% endif %}
+      </p>
+      <p><strong>Creada:</strong> {{ review.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+      <div class="action-buttons">
+        <a class="btn btn-secondary" href="{{ url_for('reseñas.index') }}">Volver</a>
+        {% if review.status != 'approved' %}
+        <form method="post" action="{{ url_for('reseñas.approve', review_id=review.id) }}" class="inline-form">
+          <button class="btn btn-success" onclick="return confirm('¿Aprobar reseña?');">Aprobar</button>
+        </form>
+        {% endif %}
+        {% if review.status != 'rejected' %}
+        <form method="post" action="{{ url_for('reseñas.reject', review_id=review.id) }}" class="inline-form" onsubmit="return submitReason(this)">
+          <input type="hidden" name="reason" value="">
+          <button class="btn btn-warning">Rechazar</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('reseñas.delete', review_id=review.id) }}" class="inline-form delete-form"
+              data-confirm="¿Seguro que quieres eliminar esta reseña? Esta acción no se puede deshacer.">
+          <input type="hidden" name="confirm" value="yes">
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function submitReason(form) {
+      const reason = prompt('Ingrese motivo de rechazo (máx. 200 caracteres):');
+      if (reason === null) return false;
+      if (!reason.trim()) { alert('El motivo es obligatorio.'); return false; }
+      if (reason.length > 200) { alert('Máximo 200 caracteres.'); return false; }
+      form.querySelector('input[name="reason"]').value = reason.trim();
+      return true;
+    }
+
+    // Asegura confirmación al eliminar 
+    document.addEventListener('DOMContentLoaded', function () {
+      const deleteForms = document.querySelectorAll('form.delete-form[data-confirm]');
+      deleteForms.forEach((form) => {
+        form.addEventListener('submit', function (event) {
+          const msg = form.getAttribute('data-confirm') || '¿Seguro que quieres eliminar esta reseña?';
+          if (!confirm(msg)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        });
+      });
+    });
+  </script>
+</main>
+{% endblock %}
+

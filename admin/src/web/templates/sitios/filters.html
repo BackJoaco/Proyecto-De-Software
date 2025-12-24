@@ -1,0 +1,189 @@
+<div class="card card-body mb-4 bg-light">
+  <h5 class="card-title text-primary">Opciones de Filtro y Ordenamiento</h5>
+  <form method="GET" action="{{ url_for('sitios.index', order_by=order_by, direction=direction) }}">
+    <div class="row">
+      
+      {# Primera Fila: Búsqueda, Provincia y Ciudad #}
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Buscar por nombre o descripción breve:</label>
+        <input type="text" name="text" class="form-control" value="{{ filters.text or '' }}" placeholder="Nombre o descripción">
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label for="province-select" class="form-label">Provincia:</label>
+        <select id="province-select" name="province" class="form-select">
+          <option value="">-- Todas --</option>
+          {# Las opciones se llenan con JavaScript #}
+        </select>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label for="city-select" class="form-label">Ciudad:</label>
+        <select id="city-select" name="city" class="form-select">
+          <option value="">-- Todas --</option>
+          {# Las opciones se llenan con JavaScript #}
+        </select>
+      </div>
+    </div>
+    
+    <div class="row">
+      {# Segunda Fila: Tags y Estado de Conservación #}
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Tags:</label>
+        {# Implementación de estilo Bootstrap para tags #}
+        <div class="border rounded p-2 overflow-auto bg-white" style="max-height: 8rem;">
+          <div class="d-flex flex-wrap gap-2">
+            {% for tag in tags %}
+            <div class="form-check form-check-inline">
+              <input type="checkbox" name="tag_ids" value="{{ tag.id }}" id="filter_tag_{{ tag.id }}" class="form-check-input"
+              {% if tag.id|string in request.args.getlist("tag_ids") %}checked{% endif %}>
+              <label class="form-check-label" for="filter_tag_{{ tag.id }}">
+                {{ tag.name }}
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="row">
+          {# Estado de conservación #}
+          <div class="col-md-12 mb-3">
+            <label class="form-label">Estado de conservación:</label>
+            <select name="conservation_state" class="form-select">
+              <option value="">-- Todos --</option>
+              {% for state in conservation_states %}
+              <option value="{{ state.id }}" {% if request.args.get("conservation_state")==state.id|string %}selected{% endif %}>
+                {{ state.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          {# Checkbox Visible #}
+          <div class="col-md-12 mb-3">
+            <div class="form-check pt-4">
+              <input type="checkbox" name="visible" value="true" id="filter_visible" class="form-check-input" 
+                {% if request.args.get("visible")=="true" %}checked{% endif %}>
+              <label class="form-check-label" for="filter_visible">Sitios Visibles</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      {# Tercera Fila: Rango de Fecha #}
+      <div class="col-md-12 mb-3">
+        <label class="form-label d-block">Fecha de registro (rango):</label>
+        <div class="d-flex gap-3">
+          <div class="flex-grow-1">
+            <label for="date_from" class="form-label small text-muted mb-0">Desde:</label>
+            <input type="date" id="date_from" name="date_from" class="form-control" value="{{ filters.date_from }}">
+          </div>
+          <div class="flex-grow-1">
+            <label for="date_to" class="form-label small text-muted mb-0">Hasta:</label>
+            <input type="date" id="date_to" name="date_to" class="form-control" value="{{ filters.date_to }}">
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    {# Botones de acción del formulario de filtros #}
+    <div class="d-flex gap-2 pt-2">
+      <input type="hidden" name="order_by" value="{{ order_by }}">
+      <input type="hidden" name="direction" value="{{ direction }}">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-filter"></i> Aplicar Filtros
+      </button>
+      <a href="{{ url_for('sitios.index', order_by=order_by, direction=direction) }}"
+        class="btn btn-secondary">Limpiar Filtros</a>
+    </div>
+  </form>
+
+  {# Formulario de Ordenamiento #}
+  <hr class="my-4">
+  <form method="get" action="{{ url_for('sitios.index') }}" class="d-flex align-items-end gap-3">
+    <div class="flex-fill">
+        <label for="order_by" class="form-label">Ordenar por:</label>
+        <select id="order_by" name="order_by" class="form-select">
+          <option value="name" {% if order_by=="name" %}selected{% endif %}>Nombre</option>
+          <option value="registration_date" {% if order_by=="registration_date" %}selected{% endif %}>Fecha de registro</option>
+          <option value="city" {% if order_by=="city" %}selected{% endif %}>Ciudad</option>
+        </select>
+    </div>
+
+    <div class="flex-fill">
+        <label for="direction" class="form-label">Dirección:</label>
+        <select id="direction" name="direction" class="form-select">
+          <option value="asc" {% if direction=="asc" %}selected{% endif %}>Ascendente</option>
+          <option value="desc" {% if direction=="desc" %}selected{% endif %}>Descendente</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="btn btn-dark" style="min-width: 120px;">
+        Ordenar
+    </button>
+  </form>
+</div>
+
+<script>
+  // Tu script de JavaScript permanece igual, ya que solo maneja la lógica de las listas
+  // provincia/ciudad y no el estilo.
+  const provinceSelect = document.getElementById('province-select');
+  const citySelect = document.getElementById('city-select');
+
+  // Provincias y ciudades desde el backend (sin API externa)
+  const provinces = {{ provinces | tojson }};
+  const citiesByProvince = {{ cities_by_province | tojson }};
+
+  // Cargar provincias en el select
+  function loadProvinces(selectedProvince = "") {
+    provinceSelect.innerHTML = '';
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = '-- Todas --';
+    provinceSelect.appendChild(defaultOption);
+
+    provinces.forEach(prov => {
+      const option = document.createElement('option');
+      option.value = prov;
+      option.textContent = prov;
+      if (prov === selectedProvince) option.selected = true;
+      provinceSelect.appendChild(option);
+    });
+  }
+
+  // Cargar ciudades según provincia
+  function loadCities(provincia, selectedCity = "") {
+    citySelect.innerHTML = '';
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = '-- Todas --';
+    citySelect.appendChild(defaultOption);
+
+    const cities = citiesByProvince[provincia] || [];
+    cities.forEach(city => {
+      const option = document.createElement('option');
+      option.value = city;
+      option.textContent = city;
+      if (city === selectedCity) option.selected = true;
+      citySelect.appendChild(option);
+    });
+  }
+
+  // Actualizar ciudades cuando cambia la provincia
+  provinceSelect.addEventListener('change', function () {
+    const provincia = this.value;
+    loadCities(provincia);
+  });
+
+  // Inicializar selects al cargar la página
+  document.addEventListener('DOMContentLoaded', () => {
+    const selectedProvince = "{{ filters.province or '' }}";
+    const selectedCity = "{{ filters.city or '' }}";
+    loadProvinces(selectedProvince);
+    loadCities(selectedProvince, selectedCity);
+  });
+</script>

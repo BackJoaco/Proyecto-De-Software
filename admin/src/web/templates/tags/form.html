@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='forms/forms_styles.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1>{% if tag %}Editar Tag{% else %}Crear Tag{% endif %}</h1>
+
+  {% if error and not field_errors %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('tags.create') if not tag else url_for('tags.update', id=tag.id) }}">
+    <div class="form-group">
+      <label for="name">Nombre</label>
+      <input 
+        type="text" 
+        id="name" 
+        name="name" 
+        value="{{ name if name is defined else (tag.name if tag else '') }}" 
+        required 
+        minlength="3" 
+        maxlength="50" 
+        pattern="[A-Za-zÀ-ÿ0-9\s\-]+" 
+        placeholder="Ej: Historia Colonial">
+      <small id="name-error" style="color:red; font-size:0.9em;">{% if field_errors and field_errors.name %}{{ field_errors.name }}{% endif %}</small>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('tags.index') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+// Cliente: validación ligera y mensajes personalizados del navegador.
+// Evita el mensaje nativo por defecto ('Please lengthen...') mostrando nuestros textos.
+;(function () {
+  const nameEl = document.getElementById("name");
+  const errorEl = document.getElementById("name-error");
+  const formEl = nameEl ? nameEl.closest('form') : null;
+
+  function validateName(value) {
+    const v = (value || '').trim();
+    if (v.length === 0) return 'El nombre es obligatorio.';
+    if (v.length < 3) return 'El nombre debe tener al menos 3 caracteres.';
+    if (v.length > 50) return 'El nombre no puede superar los 50 caracteres.';
+    if (!/^[A-Za-zÀ-ÿ0-9\s\-]+$/.test(v)) return 'Solo se permiten letras, números, espacios y guiones.';
+    return '';
+  }
+
+  if (!nameEl) return;
+
+  // Validación en tiempo real
+  nameEl.addEventListener('input', function () {
+    const msg = validateName(this.value);
+    errorEl.textContent = msg;
+    if (typeof nameEl.setCustomValidity === 'function') {
+      nameEl.setCustomValidity(msg || '');
+    }
+  });
+
+  // Validación en submit
+  if (formEl) {
+    // Evitar que el navegador muestre la burbuja nativa de validación y usar nuestros mensajes
+    formEl.addEventListener('invalid', function (ev) {
+      ev.preventDefault();
+    }, true);
+
+    formEl.addEventListener('submit', function (ev) {
+      const msg = validateName(nameEl.value);
+      errorEl.textContent = msg;
+      if (typeof nameEl.setCustomValidity === 'function') {
+        nameEl.setCustomValidity(msg || '');
+      }
+      if (msg) {
+        ev.preventDefault();
+        nameEl.focus();
+      }
+    });
+  }
+})();
+</script>
+
+{% endblock %}

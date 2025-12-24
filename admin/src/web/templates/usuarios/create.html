@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Usuario{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='forms/forms_styles.css') }}">
+{% endblock %}
+
+{% block global_flashes %}{% endblock %}
+{% block content %}
+  <div class="form-container">
+    <h1>Crear Usuario</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else ('danger' if category == 'error' else 'info') }}" role="alert">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('usuarios.create_user') }}">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" required />
+      </div>
+      <div class="form-group">
+        <label for="nombre">Nombre</label>
+        <input type="text" name="nombre" id="nombre" required />
+      </div>
+      <div class="form-group">
+        <label for="apellido">Apellido</label>
+        <input type="text" name="apellido" id="apellido" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required />
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirmar Password</label>
+        <input type="password" name="confirm_password" id="confirm_password" required />
+      </div>
+      <div class="form-group">
+        <label>Activo</label>
+        <div class="radio-group">
+          <label><input type="radio" name="activo" value="si" checked /> Sí</label>
+          <label><input type="radio" name="activo" value="no" /> No</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="role_id">Rol</label>
+        <select name="role_id" id="role_id" required>
+          <option value="">-- Seleccione --</option>
+          {% for r in roles %}
+            <option value="{{ r.id }}">{{ r.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Crear</button>
+        <a class="btn btn-secondary" href="{{ url_for('usuarios.index') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+{% endblock %}

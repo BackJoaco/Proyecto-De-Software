@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+{% block head %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+{% endblock %}
+
+{% block title %}Gestión de Sitios Históricos{% endblock %}
+
+{% import "sitios/macros.html" as macros %}
+
+{% block content %}
+
+{% if session.get('email') %}
+<div class="container">
+  <h1>🏛 Gestión de Sitios Históricos</h1>
+  <p>Listado de sitios registrados en el sistema.</p>
+
+ <div>
+  <a href="{{ url_for('sitios.create_form') }}" class="btn btn-success">
+    Agregar Sitio Histórico
+  </a>
+
+  <a href="{{ url_for('tags.index') }}" class="btn btn-info text-white">
+    Gestionar Tags
+  </a>
+
+  {% if session.get('role_id') == 3 %}
+  <form id="export-form" action="{{ url_for('sitios.exportar_sitios') }}" method="post" class="d-inline">
+    <!-- Filtros ocultos -->
+    {% if filters.text %}<input type="hidden" name="text" value="{{ filters.text }}">{% endif %}
+    {% if filters.city %}<input type="hidden" name="city" value="{{ filters.city }}">{% endif %}
+    {% if filters.province %}<input type="hidden" name="province" value="{{ filters.province }}">{% endif %}
+    {% if filters.tags %}
+      {% for tag_id in filters.tags %}
+      <input type="hidden" name="tag_ids" value="{{ tag_id }}">
+      {% endfor %}
+    {% endif %}
+    {% if filters.conservation_state %}
+      <input type="hidden" name="conservation_state" value="{{ filters.conservation_state }}">
+    {% endif %}
+    {% if filters.date_from %}
+      <input type="hidden" name="date_from" value="{{ filters.date_from }}">
+    {% endif %}
+    {% if filters.date_to %}
+      <input type="hidden" name="date_to" value="{{ filters.date_to }}">
+    {% endif %}
+    {% if filters.visible is not none %}
+      <input type="hidden" name="visible" value="{{ filters.visible }}">
+    {% endif %}
+    <input type="hidden" name="order_by" value="{{ request.args.get('order_by', 'name') }}">
+    <input type="hidden" name="direction" value="{{ request.args.get('direction', 'asc') }}">
+
+    <button type="submit" class="btn btn-outline-primary"
+      onclick="return confirm('¿Seguro que quieres exportar estos sitios históricos?');">
+      Exportar
+    </button>
+  </form>
+  {% endif %}
+</div>
+
+
+  {% include 'sitios/filters.html' with context %}
+  {% if total_items == 0 %}
+  <p><strong>Sin Resultados</strong></p>
+  {% else %}
+  <p><strong>{{ total_items }} resultados encontrados</strong></p>
+  {% endif %}
+  {% include 'sitios/table.html' %}
+  <!-- Paginación -->
+  <nav aria-label="Paginación de tags">
+    <div class="pagination">
+      {% if page > 1 %}
+      <a href="{{ macros.pagination_url(page-1, order_by, direction) }}">Anterior</a>
+      {% endif %}
+
+      <span>Página {{ page }} de {{ total_pages }}</span>
+
+      {% if page < total_pages %} <a href="{{ macros.pagination_url(page+1, order_by, direction) }}">Siguiente</a>
+        {% endif %}
+    </div>
+  </nav>
+</div>
+{% else %}
+<div class="container">
+  <h1>Acceso Restringido⚠️</h1>
+  <p>Debe <a href="{{ url_for('login') }}">Iniciar Sesion</a>.</p>
+</div>
+{% endif %}
+
+{% endblock %}

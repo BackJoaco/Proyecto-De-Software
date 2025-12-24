@@ -1,0 +1,65 @@
+/* CONTENEDOR GENERAL */
+.notifications-wrapper {
+  border: 2px solid #ddd;
+  border-radius: 16px;
+  background-color: #ffffff;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.notifications-title {
+  margin: 0 0 1rem 0;
+  font-size: 1.3rem;
+  color: #222;
+  font-weight: 600;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.5rem;
+}
+
+/* LISTA DE NOTIFICACIONES */
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* TARJETAS INDIVIDUALES */
+.notification-card {
+  display: flex;
+  align-items: flex-start;
+  background-color: #f8f9fa;
+  border: 1px solid #dcdcdc;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.notification-card:hover {
+  background-color: #f1f1f1;
+  transform: translateY(-2px);
+}
+
+.notif-icon {
+  font-size: 1.8rem;
+  margin-right: 1rem;
+  color: #ffb300;
+}
+
+.notif-content {
+  flex: 1;
+}
+
+.notif-text {
+  margin: 0;
+  font-size: 1rem;
+  color: #333;
+}
+
+.notif-date {
+  font-size: 0.9rem;
+  color: #666;
+  display: block;
+  margin-top: 0.25rem;
+}

@@ -1,0 +1,180 @@
+/* -------------------- Sección Tags ------------------------------------------*/
+h1 {
+  margin-bottom: 15px;
+  font-size: 22px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+/* Filtros de búsqueda */
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.tag-filters input,
+.tag-filters select {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.tag-filters button {
+  background: #2c3e50;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.tag-filters button:hover,
+.tag-filters button:focus {
+  background: #1a252f;
+}
+
+/* Tabla de tags */
+.tags-table-container {
+  overflow-x: auto; /* soporte móvil */
+}
+
+.tags-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 14px;
+  min-width: 600px; /* fuerza ancho mínimo para scroll */
+}
+
+.tags-table th,
+.tags-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.tags-table th {
+  background: #2c3e50;
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.tags-table tr:hover {
+  background: #f9f9f9;
+}
+
+/* Formularios inline (para eliminar) */
+.inline-form {
+  display: inline;
+}
+
+/* Paginación */
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination a,
+.pagination span {
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.pagination a {
+  border: 1px solid #2c3e50;
+  color: #2c3e50;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.pagination a:hover,
+.pagination a:focus {
+  background: #2c3e50;
+  color: #fff;
+}
+
+.pagination span {
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+/* -------------------- Formulario de Tags ------------------------------------*/
+.tag-form-container {
+  background: #fff;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.05);
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.tag-form-container h1 {
+  font-size: 22px;
+  margin-bottom: 20px;
+  color: #2c3e50;
+  text-align: center;
+}
+
+.tag-form-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.tag-form-container .form-group label {
+  font-size: 14px;
+  color: #34495e;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.tag-form-container .form-group input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.tag-form-container .form-group input:focus {
+  border-color: #2c3e50;
+  outline: 2px solid #2c3e50; /* accesibilidad */
+  outline-offset: 1px;
+}
+
+.tag-form-container .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+/* -------------------- Fin Formulario de Tags --------------------------------*/
+
+/* Responsividad */
+@media (max-width: 767px) {
+  .tag-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+/* Mejora de responsividad para tablas en móviles */
+.tags-table-container {
+  width: 100%;
+  -webkit-overflow-scrolling: touch; /* momentum scroll iOS */
+}

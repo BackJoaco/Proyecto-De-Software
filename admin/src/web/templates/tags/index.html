@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <!-- <link rel="stylesheet" href="{{ url_for('static', filename='tags/tags_styles.css') }}"> -->
+{% endblock %}
+{% block global_flashes %}{% endblock %}
+{% block content %}
+<div class="container">
+  
+  <header>
+    <h2>Gestión de Tags</h2>
+  </header>
+
+  {# Local flashes for tags (create/edit/delete) #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      {% if category == 'success' %}
+        <div class="alert alert-success">{{ message }}</div>
+      {% elif category == 'error' or category == 'danger' %}
+        <div class="alert alert-danger">{{ message }}</div>
+      {% endif %}
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Filtros de búsqueda y ordenamiento -->
+  <section aria-label="Filtros de búsqueda y ordenamiento">
+    <form method="get" action="{{ url_for('tags.index') }}" class="tag-filters">
+      <label for="search" class="sr-only">Buscar por nombre</label>
+      <input id="search" type="text" name="search" placeholder="Buscar por nombre..." value="{{ search or '' }}">
+
+      <label for="order_by" class="sr-only">Ordenar por</label>
+      <select id="order_by" name="order_by">
+        <option value="name" {% if order_by == "name" %}selected{% endif %}>Ordenar por nombre</option>
+        <option value="created_at" {% if order_by == "created_at" %}selected{% endif %}>Ordenar por fecha</option>
+      </select>
+
+      <label for="direction" class="sr-only">Dirección</label>
+      <select id="direction" name="direction">
+        <option value="asc" {% if direction == "asc" %}selected{% endif %}>Ascendente</option>
+        <option value="desc" {% if direction == "desc" %}selected{% endif %}>Descendente</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary btn-sm">Aplicar</button>
+      <a href="{{ url_for('tags.index') }}" class="btn btn-sm btn-secondary">Limpiar</a>
+      <a href="{{ url_for('tags.new') }}" class="btn btn-primary btn-sm">+ Crear Tag</a>
+    </form>
+  </section>
+
+  <!-- Tabla de tags -->
+  <section aria-label="Listado de tags">
+    <div class="table-container">
+    <table class="table">
+      <caption class="sr-only">Listado de tags con acciones disponibles</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Slug</th>
+          <th scope="col">Fecha de creación</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tag in tags %}
+        <tr>
+          <td>{{ tag.name }}</td>
+          <td>{{ tag.slug }}</td>
+          <td>{{ tag.created_at.strftime('%Y-%m-%d') if tag.created_at else 'Sin registro' }}</td>
+          <td>
+            <div class="action-buttons">
+              <a href="{{ url_for('tags.edit', id=tag.id) }}" class="btn btn-sm btn-warning">Editar</a>
+              <form action="{{ url_for('tags.delete', id=tag.id) }}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-sm btn-danger"
+                        onclick="return confirm('¿Seguro que quieres eliminar este tag? Esta acción no se puede deshacer.');">
+                  Eliminar
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" style="text-align: center;">No se encontraron resultados</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- Paginación -->
+  <nav aria-label="Paginación de tags">
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="{{ url_for('tags.index', page=page-1, search=search, order_by=order_by, direction=direction) }}">Anterior</a>
+      {% endif %}
+
+      <span>Página {{ page }} de {{ total_pages }}</span>
+
+      {% if page < total_pages %}
+        <a href="{{ url_for('tags.index', page=page+1, search=search, order_by=order_by, direction=direction) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  </nav>
+
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+<div class="sites-list">
+    <div class="filters">
+      <h2>Sitios Históricos</h2>
+      <div class="filter-controls">
+        <select v-model="selectedCategory" @change="applyFilters">
+          <option value="">Todas las categorías</option>
+          <option v-for="category in categories" :key="category.id" :value="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+        <input type="text" v-model="searchQuery" @input="applyFilters" placeholder="Buscar por nombre..." />
+      </div>
+    </div>
+    <div class="sites-grid">
+      <SiteCard v-for="site in filteredSites" :key="site.id" :site="site" />
+    </div>
+    <div v-if="filteredSites.length === 0" class="no-results">
+      No se encontraron sitios que coincidan con los filtros.
+    </div>
+  </div>
